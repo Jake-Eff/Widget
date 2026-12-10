@@ -1,0 +1,172 @@
+<style>
+#learnhw-ma .ma-ui{color-scheme:light dark;--paper:light-dark(#fff,#211e1f);--base:light-dark(#f8f7f5,#181616);--ink:light-dark(#231c1c,#f6eeee);--line:light-dark(#e4dcd7,#514649);--quiet:light-dark(#625553,#c7baba);--red:light-dark(#b90018,#ff7081);--tint:light-dark(#fff0ef,#3d252a);font: 15px/1.35 "Source Sans 3",Arial,sans-serif;color:var(--ink);background:var(--base);padding:clamp(12px,2vw,23px);box-sizing:border-box;min-height:650px}
+#learnhw-ma .ma-header{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;color:var(--quiet);padding-bottom:10px;border-bottom:1px solid var(--line)}
+#learnhw-ma .ma-brand{font-weight:800;color:var(--red);font-size:19px}
+#learnhw-ma h1{font-size:clamp(23px,4vw,34px);font-weight:800;line-height:1.12;margin:16px 0 12px}
+#learnhw-ma h2{font-size:15px;margin:0 0 10px;font-weight:750}
+#learnhw-ma .ma-modes,#learnhw-ma .ma-row{display:flex;flex-wrap:wrap;gap:7px}
+#learnhw-ma button{font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:7px;padding:7px 11px;min-height:38px}
+#learnhw-ma button:disabled{opacity:.45}
+#learnhw-ma button[aria-pressed="true"]{color:var(--red);border-color:var(--red);background:var(--tint)}
+#learnhw-ma .ma-primary{background:var(--red);color:light-dark(white,#241214);border-color:var(--red);touch-action:none;user-select:none}
+#learnhw-ma .ma-grid{margin-top:12px;display:grid;gap:10px;grid-template-columns:minmax(130px,.95fr) minmax(0,2.2fr) minmax(145px,1.15fr);grid-template-areas:"setup machine reading" "setup machine challenge";align-content:start}
+#learnhw-ma .ma-panel{background:var(--paper);border:1px solid var(--line);border-radius:11px;padding:13px;min-width:0}
+#learnhw-ma .ma-setup{grid-area:setup} #learnhw-ma .ma-machine{grid-area:machine} #learnhw-ma .ma-reading{grid-area:reading} #learnhw-ma .ma-challenge{grid-area:challenge}
+#learnhw-ma label{display:block;margin:0 0 12px}
+#learnhw-ma output{float:right;font-variant-numeric:tabular-nums;font-weight:700}
+#learnhw-ma input,#learnhw-ma progress{display:block;width:100%;margin:5px 0;accent-color:var(--red)}
+#learnhw-ma .ma-progress{margin:9px 0 0}
+#learnhw-ma .ma-drawing{background:var(--base);border-radius:8px;display:grid;place-items:center;margin-bottom:11px}
+#learnhw-ma svg{width:100%;max-width:460px;display:block}
+#learnhw-ma svg text{fill:var(--ink);font:700 15px Arial,sans-serif}
+#learnhw-ma dl,#learnhw-ma dd{margin:0} #learnhw-ma dl>div{display:flex;justify-content:space-between;gap:5px;padding:5px 0;border-top:1px solid var(--line)}
+#learnhw-ma dd{font-weight:750;white-space:nowrap;font-variant-numeric:tabular-nums}
+#learnhw-ma .stage .ma-grid{grid-template-columns:minmax(0,2.5fr) minmax(145px,1fr);grid-template-areas:"machine setup" "machine reading" "challenge reading"}
+#learnhw-ma .bench .ma-grid{grid-template-columns:minmax(145px,1fr) minmax(0,3fr);grid-template-areas:"setup machine" "challenge reading"}
+#learnhw-ma .bench dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(109px,1fr));gap:8px}
+#learnhw-ma .bench dl>div{display:block}
+#learnhw-ma .task .ma-grid{grid-template-areas:"setup machine challenge" "setup reading reading"}
+#learnhw-ma .task .ma-challenge{background:var(--tint)}
+#learnhw-ma .task dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px}
+#learnhw-ma .task dl>div{display:block}
+@media(max-width:610px){#learnhw-ma .ma-ui .ma-grid{grid-template-columns:1fr;grid-template-areas:"setup" "machine" "reading" "challenge"}#learnhw-ma .ma-ui{min-height:1050px}#learnhw-ma button{min-height:44px}}
+</style>
+<div id="learnhw-ma" class="viz-carousel" aria-label="Mechanical advantage widget mockups">
+<section data-variant="Classic workspace" aria-label="Classic workspace" >
+<div class="ma-ui classic" data-mode="pulley">
+<header class="ma-header"><span class="ma-brand">LearnHW</span><span>Math / Interactive Tools</span></header>
+<h1>Mechanical Advantage</h1>
+<nav class="ma-modes" aria-label="Machine"><button data-set="pulley">Pulleys</button><button data-set="lever">Levers</button></nav>
+<div class="ma-grid">
+<section class="ma-setup ma-panel"><h2>Setup</h2>
+<label>Load weight <output data-value="weight"></output><input data-input="weight" type="range" min="10" max="200" step="10" value="100"></label>
+<div data-pulley><label>Movable stages <output data-value="stages"></output></label><div class="ma-row"><button data-stage="-1" aria-label="Remove pulley stage">−</button><button data-stage="1" aria-label="Add pulley stage">+</button></div></div>
+<div data-lever hidden><label>Beam length <output data-value="length"></output><input data-input="length" type="range" min="1" max="4" step=".1" value="2"></label><label>Fulcrum <output data-value="pivot"></output><input data-input="pivot" type="range" min="25" max="75" value="75"></label></div>
+</section>
+<section class="ma-machine ma-panel"><div class="ma-drawing"><svg viewBox="0 0 320 210" role="img" aria-label="Machine schematic"></svg></div><div class="ma-row ma-lift"><button class="ma-primary" data-hold>Hold to pull</button><button data-reset>Reset motion</button></div><label class="ma-progress">Lift progress <output data-value="rise"></output><progress value="0" max="1"></progress></label></section>
+<section class="ma-reading ma-panel"><h2>Measurements</h2><dl><div><dt>Mechanical advantage</dt><dd data-value="ma"></dd></div><div><dt>Required effort</dt><dd data-value="effort"></dd></div><div><dt>Effort travel</dt><dd data-value="travel"></dd></div><div><dt>Load rise</dt><dd data-value="rise"></dd></div><div><dt>Active time</dt><dd data-value="time"></dd></div><div><dt>Input work</dt><dd data-value="input"></dd></div><div><dt>Output work</dt><dd data-value="work"></dd></div></dl></section>
+<section class="ma-challenge ma-panel" aria-label="Challenge"><h2>Challenge</h2><button data-challenge aria-expanded="false">Try a challenge</button><div data-task hidden><p data-prompt></p><button data-check>Check my run</button><p data-feedback aria-live="polite"></p></div></section>
+</div></div></section>
+<section data-variant="Diagram first" aria-label="Diagram first" hidden>
+<div class="ma-ui stage" data-mode="pulley">
+<header class="ma-header"><span class="ma-brand">LearnHW</span><span>Math / Interactive Tools</span></header>
+<h1>Mechanical Advantage</h1>
+<nav class="ma-modes" aria-label="Machine"><button data-set="pulley">Pulleys</button><button data-set="lever">Levers</button></nav>
+<div class="ma-grid">
+<section class="ma-setup ma-panel"><h2>Setup</h2>
+<label>Load weight <output data-value="weight"></output><input data-input="weight" type="range" min="10" max="200" step="10" value="100"></label>
+<div data-pulley><label>Movable stages <output data-value="stages"></output></label><div class="ma-row"><button data-stage="-1" aria-label="Remove pulley stage">−</button><button data-stage="1" aria-label="Add pulley stage">+</button></div></div>
+<div data-lever hidden><label>Beam length <output data-value="length"></output><input data-input="length" type="range" min="1" max="4" step=".1" value="2"></label><label>Fulcrum <output data-value="pivot"></output><input data-input="pivot" type="range" min="25" max="75" value="75"></label></div>
+</section>
+<section class="ma-machine ma-panel"><div class="ma-drawing"><svg viewBox="0 0 320 210" role="img" aria-label="Machine schematic"></svg></div><div class="ma-row ma-lift"><button class="ma-primary" data-hold>Hold to pull</button><button data-reset>Reset motion</button></div><label class="ma-progress">Lift progress <output data-value="rise"></output><progress value="0" max="1"></progress></label></section>
+<section class="ma-reading ma-panel"><h2>Measurements</h2><dl><div><dt>Mechanical advantage</dt><dd data-value="ma"></dd></div><div><dt>Required effort</dt><dd data-value="effort"></dd></div><div><dt>Effort travel</dt><dd data-value="travel"></dd></div><div><dt>Load rise</dt><dd data-value="rise"></dd></div><div><dt>Active time</dt><dd data-value="time"></dd></div><div><dt>Input work</dt><dd data-value="input"></dd></div><div><dt>Output work</dt><dd data-value="work"></dd></div></dl></section>
+<section class="ma-challenge ma-panel" aria-label="Challenge"><h2>Challenge</h2><button data-challenge aria-expanded="false">Try a challenge</button><div data-task hidden><p data-prompt></p><button data-check>Check my run</button><p data-feedback aria-live="polite"></p></div></section>
+</div></div></section>
+<section data-variant="Measurements below" aria-label="Measurements below" hidden>
+<div class="ma-ui bench" data-mode="lever">
+<header class="ma-header"><span class="ma-brand">LearnHW</span><span>Math / Interactive Tools</span></header>
+<h1>Mechanical Advantage</h1>
+<nav class="ma-modes" aria-label="Machine"><button data-set="pulley">Pulleys</button><button data-set="lever">Levers</button></nav>
+<div class="ma-grid">
+<section class="ma-setup ma-panel"><h2>Setup</h2>
+<label>Load weight <output data-value="weight"></output><input data-input="weight" type="range" min="10" max="200" step="10" value="100"></label>
+<div data-pulley><label>Movable stages <output data-value="stages"></output></label><div class="ma-row"><button data-stage="-1" aria-label="Remove pulley stage">−</button><button data-stage="1" aria-label="Add pulley stage">+</button></div></div>
+<div data-lever hidden><label>Beam length <output data-value="length"></output><input data-input="length" type="range" min="1" max="4" step=".1" value="2"></label><label>Fulcrum <output data-value="pivot"></output><input data-input="pivot" type="range" min="25" max="75" value="75"></label></div>
+</section>
+<section class="ma-machine ma-panel"><div class="ma-drawing"><svg viewBox="0 0 320 210" role="img" aria-label="Machine schematic"></svg></div><div class="ma-row ma-lift"><button class="ma-primary" data-hold>Hold to pull</button><button data-reset>Reset motion</button></div><label class="ma-progress">Lift progress <output data-value="rise"></output><progress value="0" max="1"></progress></label></section>
+<section class="ma-reading ma-panel"><h2>Measurements</h2><dl><div><dt>Mechanical advantage</dt><dd data-value="ma"></dd></div><div><dt>Required effort</dt><dd data-value="effort"></dd></div><div><dt>Effort travel</dt><dd data-value="travel"></dd></div><div><dt>Load rise</dt><dd data-value="rise"></dd></div><div><dt>Active time</dt><dd data-value="time"></dd></div><div><dt>Input work</dt><dd data-value="input"></dd></div><div><dt>Output work</dt><dd data-value="work"></dd></div></dl></section>
+<section class="ma-challenge ma-panel" aria-label="Challenge"><h2>Challenge</h2><button data-challenge aria-expanded="false">Try a challenge</button><div data-task hidden><p data-prompt></p><button data-check>Check my run</button><p data-feedback aria-live="polite"></p></div></section>
+</div></div></section>
+<section data-variant="Challenge workspace" aria-label="Challenge workspace" hidden>
+<div class="ma-ui task" data-mode="lever">
+<header class="ma-header"><span class="ma-brand">LearnHW</span><span>Math / Interactive Tools</span></header>
+<h1>Mechanical Advantage</h1>
+<nav class="ma-modes" aria-label="Machine"><button data-set="pulley">Pulleys</button><button data-set="lever">Levers</button></nav>
+<div class="ma-grid">
+<section class="ma-setup ma-panel"><h2>Setup</h2>
+<label>Load weight <output data-value="weight"></output><input data-input="weight" type="range" min="10" max="200" step="10" value="100"></label>
+<div data-pulley><label>Movable stages <output data-value="stages"></output></label><div class="ma-row"><button data-stage="-1" aria-label="Remove pulley stage">−</button><button data-stage="1" aria-label="Add pulley stage">+</button></div></div>
+<div data-lever hidden><label>Beam length <output data-value="length"></output><input data-input="length" type="range" min="1" max="4" step=".1" value="2"></label><label>Fulcrum <output data-value="pivot"></output><input data-input="pivot" type="range" min="25" max="75" value="75"></label></div>
+</section>
+<section class="ma-machine ma-panel"><div class="ma-drawing"><svg viewBox="0 0 320 210" role="img" aria-label="Machine schematic"></svg></div><div class="ma-row ma-lift"><button class="ma-primary" data-hold>Hold to pull</button><button data-reset>Reset motion</button></div><label class="ma-progress">Lift progress <output data-value="rise"></output><progress value="0" max="1"></progress></label></section>
+<section class="ma-reading ma-panel"><h2>Measurements</h2><dl><div><dt>Mechanical advantage</dt><dd data-value="ma"></dd></div><div><dt>Required effort</dt><dd data-value="effort"></dd></div><div><dt>Effort travel</dt><dd data-value="travel"></dd></div><div><dt>Load rise</dt><dd data-value="rise"></dd></div><div><dt>Active time</dt><dd data-value="time"></dd></div><div><dt>Input work</dt><dd data-value="input"></dd></div><div><dt>Output work</dt><dd data-value="work"></dd></div></dl></section>
+<section class="ma-challenge ma-panel" aria-label="Challenge"><h2>Challenge</h2><button data-challenge aria-expanded="true">Try a challenge</button><div data-task ><p data-prompt></p><button data-check>Check my run</button><p data-feedback aria-live="polite"></p></div></section>
+</div></div></section>
+</div>
+<script>
+for (const root of document.querySelectorAll('#learnhw-ma .ma-ui')) {
+  const get = selector => root.querySelector(selector);
+  const initial = root.dataset.mode;
+  const stagesDefault = root.classList.contains('stage') ? 2 : 1;
+  let stages = stagesDefault, travel = initial === 'pulley' ? .8 : .24, frame = 0, last = 0, held = false;
+  const weight = get('[data-input=weight]'), length = get('[data-input=length]'), pivot = get('[data-input=pivot]');
+  const hold = get('[data-hold]'), svg = get('svg'), feedback = get('[data-feedback]');
+  function stop(){held=false;cancelAnimationFrame(frame);last=0;}
+  function reset(){stop();travel=0;feedback.textContent='';render();}
+  function model(){
+    const pulley=root.dataset.mode==='pulley', w=+weight.value, arm=+length.value*(+pivot.value/100);
+    const ratio=pulley ? (stages ? 2*stages : 1) : arm/(+length.value-arm);
+    return {pulley,w,arm,ratio,max:pulley ? ratio : arm*Math.sin(Math.PI/9)};
+  }
+  function render(){
+    const {pulley,w,arm,ratio,max}=model();
+    const rise=travel/ratio, percent=travel/max;
+    const values={weight:w+' N',stages,length:(+length.value).toFixed(1)+' m',pivot:pivot.value+'%',ma:ratio.toFixed(2).replace(/\.?0+$/,'')+'×',effort:(w/ratio).toFixed(1)+' N',travel:travel.toFixed(2)+' m',rise:rise.toFixed(2)+' m',time:(travel*2).toFixed(1)+' s',input:(w/ratio*travel).toFixed(1)+' J',work:(w*rise).toFixed(1)+' J'};
+    for (const node of root.querySelectorAll('[data-value]')) node.textContent=values[node.dataset.value];
+    for (const node of root.querySelectorAll('[data-set]')) node.setAttribute('aria-pressed',node.dataset.set===root.dataset.mode);
+    get('[data-pulley]').hidden=!pulley;get('[data-lever]').hidden=pulley;
+    get('[data-stage="-1"]').disabled=stages===0;get('[data-stage="1"]').disabled=stages===3;
+    hold.textContent=percent>=1?'Lift complete':pulley?'Hold to pull':'Hold to push';
+    get('progress').value=percent;
+    get('[data-prompt]').textContent=pulley?'Lift the load 1 m using half the fixed-pulley effort.':'Set up the lever for 3× mechanical advantage and complete the lift.';
+    if(pulley){
+      const y=132-31*rise, end=113+39*percent, n=stages||1, gap=20, start=88;
+      let path=stages?'M '+(start-18)+' 34':'M '+(start-18)+' '+(y+12);
+      let wheels='';
+      for(let i=0;i<n;i++){
+        const x=start+i*2*gap;
+        if(stages){path+=' V '+y+' a 10 10 0 0 0 20 0';wheels+='<circle cx="'+(x-8)+'" cy="'+y+'" r="10"/>';}
+        const top=stages?x-8+gap:x-8;
+        path+=' H '+(top-10)+' V 57 a 10 10 0 0 1 20 0';
+        wheels+='<circle cx="'+top+'" cy="57" r="10"/>';
+      }
+      const exit=stages?start+(n-1)*2*gap+gap+2:start+2;
+      const loadX=stages?start-8+(n-1)*gap:start-18;
+      const lowerBlock=stages?'<path d="M'+(start-8)+' '+(y+10)+'H'+(start-8+(n-1)*2*gap)+' M'+loadX+' '+(y+10)+'v7" fill="none" stroke="var(--quiet)" stroke-width="3"/>':'';
+      svg.innerHTML='<path d="M38 32H290" stroke="var(--quiet)" stroke-width="5"/><g fill="var(--paper)" stroke="var(--quiet)" stroke-width="2">'+wheels+'</g>'+lowerBlock+'<path d="'+path+' V '+end+'" fill="none" stroke="var(--red)" stroke-width="2.6"/><path d="M'+exit+' '+end+'v16m-5-6 5 6 5-6" fill="none" stroke="var(--red)" stroke-width="2"/><rect x="'+(loadX-20)+'" y="'+(y+14)+'" width="40" height="28" rx="5" fill="var(--quiet)"/><text x="'+loadX+'" y="'+(y+61)+'" text-anchor="middle">Load</text><text x="'+Math.min(275,exit+21)+'" y="'+(end+23)+'">Pull</text>';
+    }else{
+      const center=40+240*(+pivot.value/100), angle=Math.asin(travel/arm)*180/Math.PI;
+      svg.innerHTML='<path d="M'+center+' 112l-19 39h38z" fill="var(--quiet)"/><path d="M40 110H280" stroke="var(--line)" stroke-width="2" stroke-dasharray="6 4"/><g transform="rotate('+(-angle)+' '+center+' 110)"><path d="M40 110H280" stroke="var(--ink)" stroke-width="9" stroke-linecap="round"/><circle cx="40" cy="110" r="7" fill="var(--red)"/><rect x="261" y="77" width="36" height="29" rx="5" fill="var(--quiet)"/></g><text x="24" y="52">Effort ↓</text><text x="250" y="44">Load ↑</text><text x="'+center+'" y="173" text-anchor="middle">Fulcrum</text>';
+    }
+  }
+  function tick(time){
+    if(!held)return;
+    const {max}=model();
+    if(last)travel=Math.min(max,travel+(time-last)*.0005);
+    last=time;render();
+    if(travel<max)frame=requestAnimationFrame(tick);else stop();
+  }
+  function start(){if(held||travel>=model().max)return;held=true;feedback.textContent='';frame=requestAnimationFrame(tick);}
+  root.querySelectorAll('[data-set]').forEach(button=>button.onclick=()=>{if(root.dataset.mode!==button.dataset.set){root.dataset.mode=button.dataset.set;reset();}});
+  root.querySelectorAll('[data-stage]').forEach(button=>button.onclick=()=>{stages+=+button.dataset.stage;reset();});
+  [weight,length,pivot].forEach(input=>input.oninput=reset);
+  get('[data-reset]').onclick=reset;
+  hold.onpointerdown=event=>{if(event.button!==0)return;hold.setPointerCapture(event.pointerId);start();};
+  hold.onpointerup=hold.onpointercancel=hold.onlostpointercapture=hold.onblur=stop;
+  hold.onkeydown=event=>{if([' ','Enter'].includes(event.key)){event.preventDefault();if(!event.repeat)start();}};
+  hold.onkeyup=event=>{if([' ','Enter'].includes(event.key))stop();};
+  window.addEventListener('blur',stop);
+  const challenge=get('[data-challenge]'), task=get('[data-task]');
+  challenge.onclick=()=>{task.hidden=!task.hidden;challenge.setAttribute('aria-expanded',!task.hidden);};
+  get('[data-check]').onclick=()=>{
+    const {pulley,ratio,max}=model();
+    feedback.textContent=Math.abs(ratio-(pulley?2:3))>1e-8 ? (pulley?'Count the strands that support the moving block.':'Compare the two arm lengths.') : travel<max?'Keep lifting until you reach the target.':'Challenge complete.';
+  };
+  render();
+  if (globalThis.Tweak) {
+    const design={spacing:13};
+    const tweak=new Tweak({container:root,onChange:()=>root.querySelectorAll('.ma-panel').forEach(panel=>panel.style.padding=design.spacing+'px')});
+    tweak.addSlider(design,'spacing',{label:'Panel spacing',min:8,max:22,unit:'px'});
+  }
+}
+</script>
