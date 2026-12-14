@@ -10,6 +10,15 @@ function Arrow({ x, y, up = false }: { x: number; y: number; up?: boolean }) {
   )
 }
 
+function Wheel({ x, y, radius }: { x: number; y: number; radius: number }) {
+  return (
+    <g>
+      <circle className="ma-wheel" cx={x} cy={y} r={radius} />
+      <circle cx={x} cy={y} r="4" fill="currentColor" />
+    </g>
+  )
+}
+
 export function PulleySchematic({ model }: { model: ReturnType<typeof pulleyModel> }) {
   const { fixedPulleys, movingPulleys, loadRise, effortTravel, maxEffortTravel } = model
   const radius = 14
@@ -40,8 +49,8 @@ export function PulleySchematic({ model }: { model: ReturnType<typeof pulleyMode
       {fixedCenters.map(x => <path key={x} className="ma-structure" d={`M${x} 41V${fixedY}`} />)}
       {movingCenters.map(x => <path key={x} className="ma-structure" d={`M${x} ${movingY}v24H${loadX}`} />)}
       {movingPulleys > 0 && <path className="ma-structure" d={`M${loadX} ${movingY + 24}V${loadY}`} />}
-      {fixedCenters.map(x => <circle key={x} className="ma-wheel" cx={x} cy={fixedY} r={radius} />)}
-      {movingCenters.map(x => <circle key={x} className="ma-wheel" cx={x} cy={movingY} r={radius} />)}
+      {fixedCenters.map(x => <Wheel key={x} x={x} y={fixedY} radius={radius} />)}
+      {movingCenters.map(x => <Wheel key={x} x={x} y={movingY} radius={radius} />)}
       <path className="ma-rope" d={rope} />
       <path className="ma-supporting" d={supportingRope} />
       <rect className="ma-weight" x={loadX - 23} y={loadY} width="46" height="26" rx="3" />

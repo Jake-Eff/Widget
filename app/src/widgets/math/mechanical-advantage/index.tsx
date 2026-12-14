@@ -78,9 +78,9 @@ export default function MechanicalAdvantage() {
 
   return (
     <main className="page">
-      <div className="container container--wide">
+      <div className="container container--wide ma-container">
         <h1 className="h1">Mechanical Advantage</h1>
-        <p>Press and hold the lift button with your mouse or finger. Release it to pause.</p>
+        <p>Hold the lift button or press Space while it’s focused. Release to pause.</p>
         <WidgetShell className="ma-workspace"
           controls={
             <section className="panel ma-stack">
@@ -95,11 +95,15 @@ export default function MechanicalAdvantage() {
                 onChange={value => changeSetup({ load: value })} />
               {pulleys ? (
                 <>
-                  <p className="ma-pair">Moving pulleys <strong>{stages}</strong></p>
-                  <button className="btn btn--outline" disabled={stages === 3}
-                    onClick={() => changeSetup({ stages: stageOptions[stages + 1] })}>Add pulley stage</button>
-                  <button className="btn btn--outline" disabled={stages === 0}
-                    onClick={() => changeSetup({ stages: stageOptions[stages - 1] })}>Remove pulley stage</button>
+                  <div>Moving pulleys</div>
+                  <div className="ma-stages" role="group" aria-label="Moving pulleys">
+                    {stageOptions.map(stage => (
+                      <button key={stage} className={stages === stage ? 'btn' : 'btn btn--outline'}
+                        aria-pressed={stages === stage} onClick={() => changeSetup({ stages: stage })}>
+                        {stage}
+                      </button>
+                    ))}
+                  </div>
                 </>
               ) : (
                 <>
@@ -118,8 +122,6 @@ export default function MechanicalAdvantage() {
             <section className="panel ma-stack">
               <h2 className="h5 eyebrow">Measurements</h2>
               <MetricsDisplay className="ma-metrics" metrics={[
-                { label: 'Mechanical advantage', value: `${advantage}×` },
-                { label: 'Required effort', value: `${machine.requiredEffort.toFixed(2)} N` },
                 { label: 'Effort travel', value: `${machine.effortTravel.toFixed(2)} m` },
                 { label: 'Load rise', value: rise },
                 { label: 'Active time', value: `${machine.activeTime.toFixed(2)} s` },
@@ -170,10 +172,20 @@ export default function MechanicalAdvantage() {
           </>}
         >
           <section className="panel ma-stack" aria-label="Machine and lift controls">
+            <MetricsDisplay className="ma-key" metrics={[
+              { label: 'Load', value: `${load} N` },
+              { label: 'Effort', value: `${Number(machine.requiredEffort.toFixed(2))} N` },
+              { label: 'Advantage', value: `${advantage}×` },
+            ]} />
             <div className="ma-drawing">
               {pulleys ? <PulleySchematic model={pulley} /> : <LeverSchematic model={lever} />}
               <div className="ma-legend">
-                {pulleys ? <><span className="ma-strand-key" /> Supporting rope</> : `Beam angle ${lever.angleDegrees.toFixed(1)}°`}
+                {pulleys ? (
+                  <>
+                    <span className="ma-strand-key" />
+                    Supporting rope · {pulley.supportingStrands} {pulley.supportingStrands === 1 ? 'strand' : 'strands'}
+                  </>
+                ) : `Beam angle ${lever.angleDegrees.toFixed(1)}°`}
               </div>
             </div>
             <div className="ma-actions">
@@ -188,7 +200,7 @@ export default function MechanicalAdvantage() {
               <progress value={machine.effortTravel} max={machine.maxEffortTravel} />
             </label>
             <p role="status" className="ma-status">
-              {machine.complete ? 'Lift complete' : lift.holding ? 'Lifting…' : ''}
+              {machine.complete ? 'Lift complete' : lift.holding ? 'Lifting…' : lift.travel ? 'Paused' : ''}
             </p>
           </section>
         </WidgetShell>
