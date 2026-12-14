@@ -1,6 +1,14 @@
 import { Link } from 'react-router-dom'
 import { MATH_WIDGETS } from './widgetMaps'
 
+const interactiveTools = {
+  ...MATH_WIDGETS,
+  'mechanical-advantage': {
+    title: 'Mechanical Advantage',
+    blurb: 'Lift a load with pulleys and levers and compare the force, travel, and work.',
+  },
+}
+
 export default function Math() {
   return (
     <main className="page">
@@ -22,7 +30,7 @@ export default function Math() {
 
         <h2 className="h5 eyebrow" style={{ marginTop: '2rem' }}>Interactive Tools</h2>
         <div className="widgets-grid">
-          {Object.entries(MATH_WIDGETS).map(([slug, w]) => (
+          {Object.entries(interactiveTools).map(([slug, w]) => (
             <Link key={slug} className="widget-card" to={`/math/${slug}`}>
               <div className="title-row">
                 <h3>{w.title}</h3>
