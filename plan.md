@@ -25,7 +25,7 @@ The first release uses guided pulley stages, one adjustable first-class lever, a
 | Release or lose input | Pause at the current position. Handle pointer cancellation, lost pointer capture, key release, focus loss, and a hidden tab. Require a fresh press to resume. |
 | Reach the travel limit | Stop at the exact endpoint, display **Lift complete**, and keep the completed measurements visible. |
 | Reset motion | Return the machine to rest, retain the current setup and challenge, and clear feedback about the previous run. |
-| Reset all | Restore the initial machine, load, and both configurations. Clear motion and challenge state. |
+| Reset all | Keep the current machine selected. Restore its configuration and the shared load to their defaults. Clear motion and challenge state. |
 
 Keep state in the page for the current session. Store the active mode, load weight, both configurations, accumulated effort travel, and optional challenge selection and feedback. Derive position, force, work, and active time from the configuration and effort travel. A browser refresh starts a fresh session.
 

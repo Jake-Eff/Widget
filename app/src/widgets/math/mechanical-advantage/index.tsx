@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { challenges, checkChallenge, type MachineMode } from './challenges'
 import { MetricsDisplay, WidgetShell } from '../../../components/widget'
 import { leverModel, pulleyModel, type PulleyStages } from './model'
 import { LeverSchematic, PulleySchematic } from './Schematics'
@@ -30,7 +31,9 @@ function RangeField({
 }
 
 export default function MechanicalAdvantage() {
-  const [mode, setMode] = useState<'pulleys' | 'levers'>('pulleys')
+  const [mode, setMode] = useState<MachineMode>('pulleys')
+  const [activeChallenge, setActiveChallenge] = useState<MachineMode | null>(null)
+  const [feedback, setFeedback] = useState('')
   const [setup, setSetup] = useState(defaults)
   const { load, stages, length, fulcrum } = setup
   const pulleys = mode === 'pulleys'
@@ -42,28 +45,42 @@ export default function MechanicalAdvantage() {
   const advantage = machine.mechanicalAdvantage.toLocaleString('en-US', { maximumFractionDigits: 2 })
   const rise = `${machine.loadRise.toFixed(2)} m`
 
-  function selectMode(nextMode: typeof mode) {
-    if (mode === nextMode) return
+  function resetMotion() {
     lift.reset()
+    setFeedback('')
+  }
+
+  function selectMode(nextMode: MachineMode) {
+    if (mode === nextMode) return
+    resetMotion()
+    setActiveChallenge(null)
     setMode(nextMode)
   }
 
+  function startChallenge(nextMode: MachineMode) {
+    resetMotion()
+    setMode(nextMode)
+    setActiveChallenge(nextMode)
+  }
+
   function changeSetup(changes: Partial<typeof defaults>) {
-    lift.reset()
+    resetMotion()
     setSetup(current => ({ ...current, ...changes }))
   }
 
   function resetAll() {
-    lift.reset()
-    setMode('pulleys')
-    setSetup(defaults)
+    resetMotion()
+    setActiveChallenge(null)
+    setSetup(current => pulleys
+      ? { ...current, load: defaults.load, stages: defaults.stages }
+      : { ...current, load: defaults.load, length: defaults.length, fulcrum: defaults.fulcrum })
   }
 
   return (
     <main className="page">
       <div className="container container--wide">
         <h1 className="h1">Mechanical Advantage</h1>
-        <p className="muted">Hold the lift button and watch how far the load rises.</p>
+        <p>Press and hold the lift button with your mouse or finger. Release it to pause.</p>
         <WidgetShell className="ma-workspace"
           controls={
             <section className="panel ma-stack">
@@ -97,7 +114,7 @@ export default function MechanicalAdvantage() {
               <button className="btn btn--outline" onClick={resetAll}>Reset all</button>
             </section>
           }
-          info={
+          info={<>
             <section className="panel ma-stack">
               <h2 className="h5 eyebrow">Measurements</h2>
               <MetricsDisplay className="ma-metrics" metrics={[
@@ -122,7 +139,35 @@ export default function MechanicalAdvantage() {
                 )}
               </details>
             </section>
-          }
+            <section className="panel ma-stack" aria-labelledby="ma-challenges">
+              <h2 className="h5 eyebrow" id="ma-challenges">Challenges</h2>
+              <button className={activeChallenge === 'pulleys' ? 'btn' : 'btn btn--outline'}
+                aria-pressed={activeChallenge === 'pulleys'} onClick={() => startChallenge('pulleys')}>
+                {challenges.pulleys.title}
+              </button>
+              <button className={activeChallenge === 'levers' ? 'btn' : 'btn btn--outline'}
+                aria-pressed={activeChallenge === 'levers'} onClick={() => startChallenge('levers')}>
+                {challenges.levers.title}
+              </button>
+              {activeChallenge && (
+                <>
+                  <p>{challenges[activeChallenge].prompt}</p>
+                  <div className="ma-actions">
+                    <button className="btn" onClick={() => setFeedback(checkChallenge(
+                      activeChallenge === 'pulleys' ? { mode: 'pulleys', model: pulley } : { mode: 'levers', model: lever },
+                    ))}>Check my run</button>
+                    <button className="btn btn--outline" onClick={() => {
+                      setActiveChallenge(null)
+                      setFeedback('')
+                    }}>Back to exploration</button>
+                  </div>
+                </>
+              )}
+              <div role="status">
+                {feedback && <p><strong>Last check</strong><br />{feedback}</p>}
+              </div>
+            </section>
+          </>}
         >
           <section className="panel ma-stack" aria-label="Machine and lift controls">
             <div className="ma-drawing">
@@ -132,16 +177,19 @@ export default function MechanicalAdvantage() {
               </div>
             </div>
             <div className="ma-actions">
-              <button className="btn ma-hold" aria-disabled={machine.complete} {...lift.holdProps}>
+              <button className={lift.holding ? 'btn ma-hold ma-hold--active' : 'btn ma-hold'}
+                aria-disabled={machine.complete} {...lift.holdProps}>
                 {pulleys ? 'Hold to pull' : 'Hold to push'}
               </button>
-              <button className="btn btn--outline" onClick={lift.reset}>Reset motion</button>
+              <button className="btn btn--outline" onClick={resetMotion}>Reset motion</button>
             </div>
             <label className="ma-field">
               <span className="ma-pair"><span>Lift progress</span><strong>{rise} rise</strong></span>
               <progress value={machine.effortTravel} max={machine.maxEffortTravel} />
             </label>
-            <p role="status" className="ma-status">{machine.complete ? 'Lift complete' : ''}</p>
+            <p role="status" className="ma-status">
+              {machine.complete ? 'Lift complete' : lift.holding ? 'Lifting…' : ''}
+            </p>
           </section>
         </WidgetShell>
       </div>
