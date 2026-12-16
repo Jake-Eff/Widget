@@ -11,12 +11,12 @@ describe('checkChallenge', () => {
   })
 
   it('requires both 3× mechanical advantage and the lever rotation limit', () => {
-    expect(checkChallenge({ mode: 'levers', model: leverModel(2, 74, 100, 10) })).toContain('Compare the arm lengths')
+    expect(checkChallenge({ mode: 'levers', model: leverModel(2, { push: 0, fulcrum: 74, load: 100 }, 100, 10) })).toContain('Compare the arm lengths')
 
-    const lever = leverModel(2, 75, 100, 0)
+    const lever = leverModel(2, { push: 0, fulcrum: 75, load: 100 }, 100, 0)
     expect(checkChallenge({ mode: 'levers', model: lever })).toContain('20.00° left to rotate')
-    const nearlyComplete = leverModel(2, 75, 100, lever.maxEffortTravel - 0.000001)
+    const nearlyComplete = leverModel(2, { push: 0, fulcrum: 75, load: 100 }, 100, lever.maxEffortTravel - 0.000001)
     expect(checkChallenge({ mode: 'levers', model: nearlyComplete })).toContain('less than 0.01°')
-    expect(checkChallenge({ mode: 'levers', model: leverModel(2, 75, 100, 10) })).toContain('pushed 0.51 m with 33.33 N')
+    expect(checkChallenge({ mode: 'levers', model: leverModel(2, { push: 0, fulcrum: 75, load: 100 }, 100, 10) })).toContain('pushed 0.51 m with 33.33 N')
   })
 })

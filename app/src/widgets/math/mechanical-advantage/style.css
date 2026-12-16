@@ -81,6 +81,7 @@
 }
 
 .ma-rope,
+.ma-supporting,
 .ma-arrow {
   stroke-width: 2px;
 }
@@ -88,10 +89,6 @@
 .ma-supporting,
 .ma-arrow {
   stroke: var(--hw-red);
-}
-
-.ma-supporting {
-  stroke-width: 4px;
 }
 
 .ma-guide {
@@ -111,7 +108,7 @@
 
 .ma-strand-key {
   width: 1.25rem;
-  border-top: 4px solid var(--hw-red);
+  border-top: 2px solid var(--hw-red);
 }
 
 .ma-hold {
@@ -236,3 +233,29 @@
     font-size: var(--step--1);
   }
 }
+
+.ma-container h1.h1 { text-align: left; }
+.ma-svg .ma-distance { font-size: 11px; }
+.ma-structure { stroke-linejoin: round; }
+
+.ma-control {
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  outline: none;
+}
+
+.ma-control:active { cursor: grabbing; }
+
+.ma-grip {
+  fill: var(--hw-surface);
+  stroke: var(--hw-red);
+  stroke-width: 1.5px;
+}
+
+.ma-control:is(:hover, :focus-visible, :active) .ma-grip {
+  fill: var(--hw-gold);
+  stroke: var(--hw-black);
+}
+
+.ma-control:focus-visible .ma-grip { stroke-width: 3px; }

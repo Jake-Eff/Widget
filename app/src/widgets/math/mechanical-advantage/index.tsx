@@ -6,7 +6,7 @@ import { LeverSchematic, PulleySchematic } from './Schematics'
 import { useHoldLift } from './useHoldLift'
 import './style.css'
 
-const defaults = { load: 100, stages: 0 as PulleyStages, length: 2, fulcrum: 75 }
+const defaults = { load: 100, stages: 2 as PulleyStages, length: 2, positions: { push: 5, fulcrum: 65, load: 95 } }
 const stageOptions: PulleyStages[] = [0, 1, 2, 3]
 
 function RangeField({
@@ -31,16 +31,16 @@ function RangeField({
 }
 
 export default function MechanicalAdvantage() {
-  const [mode, setMode] = useState<MachineMode>('pulleys')
+  const [mode, setMode] = useState<MachineMode>('levers')
   const [activeChallenge, setActiveChallenge] = useState<MachineMode | null>(null)
   const [feedback, setFeedback] = useState('')
   const [setup, setSetup] = useState(defaults)
-  const { load, stages, length, fulcrum } = setup
+  const { load, stages, length, positions } = setup
   const pulleys = mode === 'pulleys'
-  const limit = pulleys ? pulleyModel(stages, load, 0).maxEffortTravel : leverModel(length, fulcrum, load, 0).maxEffortTravel
+  const limit = pulleys ? pulleyModel(stages, load, 0).maxEffortTravel : leverModel(length, positions, load, 0).maxEffortTravel
   const lift = useHoldLift(limit)
   const pulley = pulleyModel(stages, load, lift.travel)
-  const lever = leverModel(length, fulcrum, load, lift.travel)
+  const lever = leverModel(length, positions, load, lift.travel)
   const machine = pulleys ? pulley : lever
   const advantage = machine.mechanicalAdvantage.toLocaleString('en-US', { maximumFractionDigits: 2 })
   const rise = `${machine.loadRise.toFixed(2)} m`
@@ -73,14 +73,16 @@ export default function MechanicalAdvantage() {
     setActiveChallenge(null)
     setSetup(current => pulleys
       ? { ...current, load: defaults.load, stages: defaults.stages }
-      : { ...current, load: defaults.load, length: defaults.length, fulcrum: defaults.fulcrum })
+      : { ...current, load: defaults.load, length: defaults.length, positions: defaults.positions })
   }
 
   return (
     <main className="page">
       <div className="container container--wide ma-container">
         <h1 className="h1">Mechanical Advantage</h1>
-        <p>Hold the lift button or press Space while it’s focused. Release to pause.</p>
+        <p>{pulleys
+          ? 'Choose the number of moving pulleys, then hold to pull.'
+          : 'Drag the push point, fulcrum or load along the beam. Hold to push and release to pause.'}</p>
         <WidgetShell className="ma-workspace"
           controls={
             <section className="panel ma-stack">
@@ -109,8 +111,7 @@ export default function MechanicalAdvantage() {
                 <>
                   <RangeField label="Beam length" value={length} unit=" m" min={1} max={4} step={0.1}
                     onChange={value => changeSetup({ length: value })} />
-                  <RangeField label="Fulcrum from effort end" value={fulcrum} unit="%" min={25} max={75}
-                    onChange={value => changeSetup({ fulcrum: value })} />
+                  <p className="ma-pair">Fulcrum from left <strong>{positions.fulcrum}%</strong></p>
                   <p className="ma-pair">Effort arm <strong>{lever.effortArm.toFixed(3)} m</strong></p>
                   <p className="ma-pair">Load arm <strong>{lever.loadArm.toFixed(3)} m</strong></p>
                 </>
@@ -136,7 +137,7 @@ export default function MechanicalAdvantage() {
                   <>
                     <p>Effort arm ÷ load arm</p>
                     <p>{lever.effortArm.toFixed(3)} m ÷ {lever.loadArm.toFixed(3)} m ≈ {advantage}×</p>
-                    <p>Changing beam length scales both arms together. Moving the fulcrum changes their ratio.</p>
+                    <p>Changing beam length scales both arms together. Drag any of the three points to change the ratio.</p>
                   </>
                 )}
               </details>
@@ -178,7 +179,7 @@ export default function MechanicalAdvantage() {
               { label: 'Advantage', value: `${advantage}×` },
             ]} />
             <div className="ma-drawing">
-              {pulleys ? <PulleySchematic model={pulley} /> : <LeverSchematic model={lever} />}
+              {pulleys ? <PulleySchematic model={pulley} /> : <LeverSchematic model={lever} onChange={positions => changeSetup({ positions })} />}
               <div className="ma-legend">
                 {pulleys ? (
                   <>

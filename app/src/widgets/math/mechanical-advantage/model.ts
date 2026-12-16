@@ -43,22 +43,36 @@ export function pulleyModel(stages: PulleyStages, loadWeight: number, effortTrav
   }
 }
 
+// All three positions are percentages measured from the left end of the beam.
+export type LeverPositions = { push: number; fulcrum: number; load: number }
+
+export function leverBounds({ push, fulcrum, load }: LeverPositions) {
+  // Leave space for each grip and keep both arms nonzero.
+  const gap = 12
+  return {
+    push: { min: 0, max: fulcrum - gap },
+    fulcrum: { min: push + gap, max: load - gap },
+    load: { min: fulcrum + gap, max: 100 },
+  }
+}
+
 export function leverModel(
   beamLength: number,
-  fulcrumPercent: number,
+  positions: LeverPositions,
   loadWeight: number,
   effortTravel: number,
 ) {
-  const loadPercent = 100 - fulcrumPercent
-  const effortArm = beamLength * (fulcrumPercent / 100)
+  const effortPercent = positions.fulcrum - positions.push
+  const loadPercent = positions.load - positions.fulcrum
+  const effortArm = beamLength * (effortPercent / 100)
   const loadArm = beamLength * (loadPercent / 100)
   // The beam length cancels from the arm ratio.
-  const mechanicalAdvantage = fulcrumPercent / loadPercent
+  const mechanicalAdvantage = effortPercent / loadPercent
   const maxEffortTravel = effortArm * Math.sin(leverMaxAngleRadians)
   const lift = liftReadouts(loadWeight, mechanicalAdvantage, effortTravel, maxEffortTravel)
   const angleDegrees = lift.complete
     ? LEVER_MAX_ANGLE_DEGREES
     : Math.asin(lift.effortTravel / effortArm) * 180 / Math.PI
 
-  return { ...lift, effortArm, loadArm, angleDegrees }
+  return { ...lift, positions, effortArm, loadArm, angleDegrees }
 }

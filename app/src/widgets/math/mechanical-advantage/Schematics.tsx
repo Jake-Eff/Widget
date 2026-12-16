@@ -1,4 +1,5 @@
-import type { leverModel, pulleyModel } from './model'
+import { useRef, type ReactNode } from 'react'
+import { leverBounds, type LeverPositions, type leverModel, type pulleyModel } from './model'
 
 function Arrow({ x, y, up = false }: { x: number; y: number; up?: boolean }) {
   return (
@@ -24,8 +25,9 @@ export function PulleySchematic({ model }: { model: ReturnType<typeof pulleyMode
   const radius = 14
   const fixedY = 69
   const movingY = 155 - 42 * loadRise
-  const firstX = 154 - (fixedPulleys - 1) * 2 * radius
-  const loadX = movingPulleys ? firstX + (movingPulleys - 1) * 2 * radius - radius : firstX - radius
+  const fixedCenter = 154
+  const firstX = fixedCenter - (fixedPulleys - 1) * 2 * radius
+  const loadX = fixedCenter - (movingPulleys ? 2 : 1) * radius
   const loadY = movingY + 40
   const freeX = firstX + (fixedPulleys - 1) * 4 * radius + radius
   const freeY = 130 + 57 * effortTravel / maxEffortTravel
@@ -49,10 +51,10 @@ export function PulleySchematic({ model }: { model: ReturnType<typeof pulleyMode
       {fixedCenters.map(x => <path key={x} className="ma-structure" d={`M${x} 41V${fixedY}`} />)}
       {movingCenters.map(x => <path key={x} className="ma-structure" d={`M${x} ${movingY}v24H${loadX}`} />)}
       {movingPulleys > 0 && <path className="ma-structure" d={`M${loadX} ${movingY + 24}V${loadY}`} />}
-      {fixedCenters.map(x => <Wheel key={x} x={x} y={fixedY} radius={radius} />)}
-      {movingCenters.map(x => <Wheel key={x} x={x} y={movingY} radius={radius} />)}
       <path className="ma-rope" d={rope} />
       <path className="ma-supporting" d={supportingRope} />
+      {fixedCenters.map(x => <Wheel key={x} x={x} y={fixedY} radius={radius} />)}
+      {movingCenters.map(x => <Wheel key={x} x={x} y={movingY} radius={radius} />)}
       <rect className="ma-weight" x={loadX - 23} y={loadY} width="46" height="26" rx="3" />
       <text x={loadX} y={loadY + 44} textAnchor="middle">Load</text>
       <Arrow x={loadX - 34} y={loadY + 13} up />
@@ -63,35 +65,96 @@ export function PulleySchematic({ model }: { model: ReturnType<typeof pulleyMode
   )
 }
 
-export function LeverSchematic({ model }: { model: ReturnType<typeof leverModel> }) {
-  const { effortArm, loadArm, angleDegrees } = model
-  const left = 43
-  const width = 254
-  const right = left + width
-  const y = 130
-  const pivot = left + width * effortArm / (effortArm + loadArm)
+const unitsPerPercent = 2.6
+
+type LeverProps = {
+  model: ReturnType<typeof leverModel>
+  onChange: (positions: LeverPositions) => void
+}
+
+export function LeverSchematic({ model, onChange }: LeverProps) {
+  const drag = useRef<{ id: number; startX: number; value: number; scale: number } | null>(null)
+  const { positions, angleDegrees, effortArm, loadArm } = model
+  const { push, fulcrum, load } = positions
+  const bounds = leverBounds(positions)
   const angle = angleDegrees * Math.PI / 180
-  const effortX = pivot + (left - pivot) * Math.cos(angle)
-  const effortY = y + (pivot - left) * Math.sin(angle)
-  const loadX = pivot + (right - pivot) * Math.cos(angle)
-  const loadY = y - (right - pivot) * Math.sin(angle)
+  const pivot = 40 + unitsPerPercent * fulcrum
+  const x = (p: number) => pivot + unitsPerPercent * (p - fulcrum) * Math.cos(angle)
+  const y = (p: number) => 130 - unitsPerPercent * (p - fulcrum) * Math.sin(angle)
+
+  function handle(id: keyof LeverPositions, label: string, shape: ReactNode) {
+    const value = positions[id]
+    const { min, max } = bounds[id]
+    const below = id === 'fulcrum'
+
+    function move(requested: number) {
+      const next = Math.max(min, Math.min(max, Math.round(requested)))
+      if (next !== value) onChange({ ...positions, [id]: next })
+    }
+
+    return (
+      <g className="ma-control" transform={`translate(${x(value)} ${y(value)})`}
+        tabIndex={0} role="slider" aria-label={label} aria-valuemin={min} aria-valuemax={max}
+        aria-valuenow={value} aria-valuetext={`${value}% from left`}
+        onPointerDown={event => {
+          if (!event.isPrimary || event.button !== 0) return
+          const target = event.currentTarget
+          const matrix = target.ownerSVGElement?.getScreenCTM()
+          if (!matrix) return
+          target.setPointerCapture(event.pointerId)
+          target.focus({ preventScroll: true })
+          drag.current = { id: event.pointerId, startX: event.clientX, value, scale: matrix.a * unitsPerPercent }
+        }}
+        onPointerMove={event => {
+          const start = drag.current
+          if (start?.id !== event.pointerId || !event.currentTarget.hasPointerCapture(event.pointerId)) return
+          move(start.value + (event.clientX - start.startX) / start.scale)
+        }}
+        onLostPointerCapture={() => { drag.current = null }}
+        onKeyDown={event => {
+          const step = event.shiftKey ? 5 : 1
+          switch (event.key) {
+            case 'ArrowLeft':
+            case 'ArrowDown': move(value - step); break
+            case 'ArrowRight':
+            case 'ArrowUp': move(value + step); break
+            case 'Home': move(min); break
+            case 'End': move(max); break
+            default: return
+          }
+          event.preventDefault()
+        }}>
+        {shape}
+        <text y={below ? 53 : -41} textAnchor="middle">{label}</text>
+        <g transform={`translate(0 ${below ? 25 : -26})`}>
+          <rect className="ma-grip" x="-15" y="-9" width="30" height="18" rx="9" />
+          <path d="M-9 0H9M-5 -4L-9 0L-5 4M5 -4L9 0L5 4" fill="none" stroke="currentColor" strokeWidth="1.5" />
+        </g>
+        <rect x="-23" y={below ? -5 : -56} width="46" height="63" fill="transparent" />
+      </g>
+    )
+  }
 
   return (
-    <svg className="ma-svg" viewBox="0 0 340 264" role="img"
-      aria-label="Lever schematic. The beam rotates around a fixed fulcrum when the effort end moves down and the load rises.">
-      <path className="ma-guide" d={`M${left} ${y}H${right}`} />
-      <path className="ma-wheel" d={`M${pivot} ${y}l-16 36h32z`} />
-      <path className="ma-structure ma-beam" d={`M${effortX} ${effortY}L${loadX} ${loadY}`} />
-      <circle className="ma-weight" cx={pivot} cy={y} r="4" />
-      <rect className="ma-weight" x={loadX - 16} y={loadY - 24} width="32" height="20" rx="3" />
-      <Arrow x={effortX} y={effortY - 15} />
-      <Arrow x={loadX} y={loadY + 15} />
-      <text x={effortX} y={effortY - 31} textAnchor="middle">Push down</text>
-      <text x={loadX} y={loadY - 31} textAnchor="middle">Load</text>
-      <text x={pivot} y="186" textAnchor="middle">Fulcrum</text>
-      <path className="ma-guide" d={`M${left} 203v14m0 -7H${right}m0 -7v14M${pivot} 203v14`} />
-      <text x={(left + pivot) / 2} y="235" textAnchor="middle">Effort arm</text>
-      <text x={(pivot + right) / 2} y="235" textAnchor="middle">Load arm</text>
+    <svg className="ma-svg" viewBox="0 0 340 264" role="group"
+      aria-label="Adjust the lever by dragging or using the arrow keys">
+      <path className="ma-guide" d="M40 130H300" />
+      <path className="ma-structure ma-beam" d={`M${x(0)} ${y(0)}L${x(100)} ${y(100)}`} />
+      {handle('push', 'Push down', <path d="M0 -17V-4M-5 -9L0 -4L5 -9" className="ma-arrow" />)}
+      {handle('fulcrum', 'Fulcrum', <>
+        <path className="ma-wheel" d="M0 0L-18 37H18Z" />
+        <circle r="4" />
+      </>)}
+      {handle('load', 'Load', (
+        <rect className="ma-weight" transform={`rotate(${-angleDegrees})`} x="-15" y="-20" width="30" height="17" />
+      ))}
+      <path className="ma-guide" d={`M${x(push)} 214v12m0 -6H${x(load)}m0 -6v12M${pivot} 214v12`} />
+      <text className="ma-distance" x={pivot - Math.max(26, (pivot - x(push)) / 2)} y="242" textAnchor="middle">
+        {effortArm.toFixed(2)} m
+      </text>
+      <text className="ma-distance" x={pivot + Math.max(26, (x(load) - pivot) / 2)} y="242" textAnchor="middle">
+        {loadArm.toFixed(2)} m
+      </text>
     </svg>
   )
 }
